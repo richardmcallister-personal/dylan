@@ -107,3 +107,13 @@ entries. Like a Rolling Stone's file predates the source and is kept as is. Song
 from the setlists for all 800 songs: first show, comebacks after 4+ years away (flagged when the gap spans 1974 or
 1986–87, missing from the data), latest show. The hub lists the longest comebacks across the catalogue.
 To add a song: add it to `lives_src.py`, run `python3 tools/build_lives.py`, check its warnings.
+
+## Adaptive layout (6 Dec 2026)
+
+Width-driven, no device checks. One threshold: **two panes from 600px** (open iPhone Duo 669/951, iPad mini, iPad
+portrait); below 600 stays the phone layout (phones, closed Duo ~466, Split View halves); 900+ unchanged. In 600–899
+the home hub is 2 columns with Most played full width in two columns, album pages put facts and tracks side by side
+(track badges drop under the title). Masthead stops being sticky on landscape screens ≤520 tall. Tab bar pads
+safe-area left/right. `.head p` capped at 72ch. Fold rule (`horizontal-viewport-segments:2`) is progressive only —
+Safari ignores it. Regression check: layout fingerprint at 375/402/440/466/669/678/744/820/951/1024/1440 and 932x430;
+only 600–899 may differ.
