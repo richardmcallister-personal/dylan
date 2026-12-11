@@ -38,6 +38,35 @@
         if (!r.ok) throw new Error(url + " " + r.status);
         return r.json();
       }).catch(error => { delete memo[url]; throw error; }));
+
+  // Each song's history at one show: {slug: [play number, previous play date ("" = debut)]}.
+  // Built shows come from data/rarity/<year>.json; newer shows fall back to the song totals in songs.json.
+  D.history = async (show) => {
+    let rec = null;
+    try { rec = (await D.get(`/data/rarity/${show.d.slice(0, 4)}.json`))[show.id] || null; } catch (e) {}
+    if (rec) return rec;
+    const songs = await D.get("/data/songs.json");
+    const by = Object.fromEntries(songs.map((x) => [x.s, x]));
+    rec = {};
+    for (const set of show.sets || []) for (const x of set.s || []) {
+      const k = by[D.slug(x.n)];
+      if (k && k.l && k.l[0] < show.d) rec[k.s] = [k.k + 1, k.l[0]];
+    }
+    return rec;
+  };
+  // A short note for a notable performance: debut, first time in a year or more, or a round-number milestone.
+  D.histNote = (h, showDate) => {
+    if (!h) return null;
+    const [n, prev] = h;
+    if (n === 1) return { kind: "debut", text: "first performance on record" };
+    if (prev) {
+      const yrs = (new Date(showDate) - new Date(prev)) / 31557600000;
+      const soft = (prev < "1975" && showDate > "1974") || (prev < "1988" && showDate > "1985");
+      if (yrs >= 1) return { kind: "back", yrs, text: `first since ${D.date(prev)}${yrs >= 2 ? ` · ${Math.floor(yrs)} years` : ""}${soft ? " (data gap)" : ""}` };
+    }
+    if ([100, 250, 500, 750, 1000, 1500, 2000, 2500].includes(n)) return { kind: "mile", text: `${n}th time` };
+    return null;
+  };
   D.albums = () => D.get("/data/albums.json");
   D.album = async (slug) => (await D.albums()).find((a) => a.s === slug);
   D.CAT = { studio: "Studio", live: "Live", comp: "Compilation", bootleg: "Bootleg Series" };
@@ -103,7 +132,7 @@
       <div class="fcols">
         ${col("Listen", [["/albums/", "Albums"], ["/journeys/", "Listening journeys"], ["/songs/", "Songs"], ["/genealogy/", "Song genealogy"]])}
         ${col("Live", [["/concerts/#tour", "On tour"], ["/concerts/", "Shows by year"]])}
-        ${col("Archive", [["/books/", "Books"], ["/influences/", "Influences"], ["/timeline/", "Timeline"], ["/gallery/", "Gallery"]])}
+        ${col("Archive", [["/books/", "Books"], ["/influences/", "Influences"], ["/timeline/", "Timeline"], ["/gallery/", "Gallery"], ["/links/", "Other Dylan sites"]])}
         ${col("Official", [["https://www.bobdylan.com/", "bobdylan.com"], ["https://www.bobdylan.com/on-tour/", "Tour and tickets"], ["https://www.bobdylancenter.com/", "Bob Dylan Center"], ["https://www.setlist.fm/setlists/bob-dylan-23d6b8d3.html", "setlist.fm"]])}
       </div>
     </div>`;

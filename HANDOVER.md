@@ -55,7 +55,8 @@ file only says where things stand.
 ## How to refresh the data
 
 ```
-python3 tools/build_setlists.py          # ~3 min, 209 pages through the Worker
+python3 tools/build_setlists.py          # ~10 min, 210 pages through the Worker (retries on 429)
+python3 tools/build_rarity.py            # per-show song history for setlist pages
 git add site/data && git commit … && git push
 ```
 Re-import the kit (after Richard adds covers): `python3 tools/import_kit.py <path-to-dylan-resource-kit>`.
@@ -85,3 +86,13 @@ Re-import the kit (after Richard adds covers): `python3 tools/import_kit.py <pat
   Every Grain of Sand, Make You Feel My Love. Every song page now has a computed stage history.
 - Next candidates: It's Alright Ma, Just Like a Woman, Ballad of a Thin Man, Highway 61 Revisited, Shelter from the
   Storm, Gotta Serve Somebody, Things Have Changed, Forever Young.
+
+## 11 Dec 2026 — show history, news, other Dylan sites
+
+- Data refreshed: 4183 shows (4059 with setlists), 777 songs. 24 rarely played songs dropped out because setlist.fm
+  moved a few shared shows off Dylan's listing (mostly Willie Nelson songs); nothing on the genealogy list affected.
+- Setlist pages: "Tonight's surprises" (debuts, first since 1+ years, milestones) and play number per song. Home:
+  surprises on the Latest show card, "Dylan news" block from Expecting Rain via `/api/news`. New `/links/` page.
+- From the 11 Dec comparison with other Dylan sites, next candidates: "I was there" (mark shows attended, own stats,
+  CSV export), tour map, covers he plays by year, touring band line-ups, links per song to dylanchords and per show to
+  Bob Links reviews, Theme Time Radio Hour guide, "Ask the archive".

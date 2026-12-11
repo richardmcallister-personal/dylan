@@ -229,6 +229,40 @@ async function api(url, env) {
         return json({ id: null, error: e.msg || String(e) }, 200);
       }
     }
+    // Latest Dylan news: Expecting Rain's RSS feed (fixed address), headlines only, cached 1 hour.
+    // The feed is third-party data: plain text fields and http(s) links only; pages escape everything.
+    if (p === "/api/news") {
+      const key = "news:v1";
+      if (env.DYLAN_CACHE) {
+        const hit = await env.DYLAN_CACHE.get(key, "json");
+        if (hit) return json(hit, 200, 900);
+      }
+      const r = await fetch("https://expectingrain.com/rss.php", { headers: { "user-agent": UA } });
+      if (!r.ok) return json({ items: [], error: "feed " + r.status }, 200, 300);
+      const xml = (await r.text()).slice(0, 400000);
+      const ent = (s) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]*>/g, "")
+        .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'")
+        .replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).trim();
+      const tag = (s, t) => { const m = s.match(new RegExp(`<${t}>([\\s\\S]*?)</${t}>`)); return m ? ent(m[1]) : ""; };
+      const items = [];
+      for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+        const link = tag(m[1], "link");
+        if (!/^https?:\/\//i.test(link)) continue;
+        const desc = tag(m[1], "description");
+        const src = (desc.match(/\(([^()]{1,80})\)/) || [])[1] || "";
+        const d = new Date(tag(m[1], "pubDate"));
+        items.push({
+          t: tag(m[1], "title").replace(/^\d+\.\s*/, "").slice(0, 200),
+          u: link.slice(0, 600),
+          s: src.slice(0, 80),
+          d: isNaN(d) ? "" : d.toISOString().slice(0, 10),
+        });
+        if (items.length >= 30) break;
+      }
+      const out = { items, src: "https://expectingrain.com/" };
+      if (env.DYLAN_CACHE && items.length) await env.DYLAN_CACHE.put(key, JSON.stringify(out), { expirationTtl: 3600 });
+      return json(out, 200, 900);
+    }
     // Newest shows (page 1), slimmed. Used by the home and concerts pages.
     if (p === "/api/latest") {
       const d = await sfm(env, `/artist/${MBID}/setlists?p=1`, 1800);

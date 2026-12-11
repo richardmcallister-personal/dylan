@@ -117,3 +117,16 @@ the home hub is 2 columns with Most played full width in two columns, album page
 safe-area left/right. `.head p` capped at 72ch. Fold rule (`horizontal-viewport-segments:2`) is progressive only —
 Safari ignores it. Regression check: layout fingerprint at 375/402/440/466/669/678/744/820/951/1024/1440 and 932x430;
 only 600–899 may differ.
+
+## Show history, news, other sites (11 Dec 2026)
+
+- **Setlist history:** `tools/build_rarity.py` (run after `build_setlists.py`) writes `site/data/rarity/<year>.json`
+  — per show, per song `[play number, previous date]`. `D.history(show)` reads it (shows newer than the build fall
+  back to songs.json totals); `D.histNote()` labels debuts, "first since" (1+ year; "(data gap)" when the gap spans
+  1974 or 1986–87) and round-number milestones. Setlist pages show "Tonight's surprises" + `#n` per song; the home
+  Latest show card lists up to three surprises. setlist.fm's own "first time since" note is hidden when ours shows.
+- **News:** Worker `/api/news` reads Expecting Rain's RSS (fixed URL only, headlines/links/source/date, http(s) links
+  only, KV 1 hour). Home "Dylan news" shows 8, credits Expecting Rain, hides itself if the feed fails. Third-party
+  text: always escape.
+- **Other Dylan sites:** `/links/` (footer Archive column). Descriptions plain and checkable; re-check links now and then.
+- Not doing: shop/affiliate links (setlist.fm licence is non-commercial), hosting fan recordings, lyrics.

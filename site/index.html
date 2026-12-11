@@ -55,6 +55,12 @@
     </div>
   </div>
 
+  <section class="sheet" id="news" style="margin-top:16px" hidden>
+    <h2 class="row"><span>Dylan news</span><a class="tlink" href="https://expectingrain.com/" rel="noopener">More at Expecting Rain</a></h2>
+    <ul class="news"></ul>
+    <p class="small muted" style="margin:10px 0 0">Headlines gathered daily by <a href="https://expectingrain.com/" rel="noopener">Expecting Rain</a>. Links open the original sites.</p>
+  </section>
+
   <section style="margin-top:24px">
     <h2 class="row"><span style="font-size:24px">Listening journeys</span><a class="tlink" href="/journeys/">All journeys</a></h2>
     <div class="jcards" id="journeys"></div>
@@ -99,6 +105,15 @@ D.shell("home");
   document.getElementById("journeys").innerHTML = journeys.map((j) =>
     `<a class="jcard" href="/journeys/#${j.id}"><div class="mosaic">${j.stops.slice(0, 4).map((s) => byS[s.a] ? D.cover(byS[s.a], 80, 'alt=""') : "").join("")}</div><div class="t"><b>${D.esc(j.title)}</b><span>${D.esc(j.years)} · ${j.stops.length} stops</span></div></a>`).join("");
 
+  // News headlines from Expecting Rain via the Worker; hidden if the feed is unavailable.
+  D.get("/api/news").then((n) => {
+    const items = (n.items || []).filter((x) => /^https?:\/\//i.test(x.u)).slice(0, 8);
+    if (!items.length) return;
+    const S = document.getElementById("news");
+    S.querySelector(".news").innerHTML = items.map((x) => `<li><a href="${D.esc(x.u)}" target="_blank" rel="noopener noreferrer">${D.esc(x.t)}</a><span class="muted small">${[x.s, x.d && D.date(x.d)].filter(Boolean).map(D.esc).join(" · ")}</span></li>`).join("");
+    S.hidden = false;
+  }).catch(() => {});
+
   // Latest + upcoming, live from setlist.fm (falls back to the built data)
   let shows = [];
   try { shows = (await D.get("/api/latest")).shows; } catch (e) {}
@@ -113,6 +128,12 @@ D.shell("home");
       <div class="muted">${D.esc(D.place(last))} · ${D.date(last.d, true)}</div>
       <ol class="small" style="margin:12px 0 0;padding-left:22px">${songsIn.slice(0, 7).map((x) => `<li><a href="/song/?s=${D.slug(x.n)}">${D.esc(x.n)}</a></li>`).join("")}</ol>
       <a class="more" href="/concert/?id=${last.id}">Full setlist (${songsIn.length} songs)</a>`;
+    // What stood out: debuts and songs back after a year or more.
+    D.history(last).then((h) => {
+      const songs = Object.fromEntries(Object.keys(h).map((k) => [k, D.histNote(h[k], last.d)]));
+      const hits = songsIn.map((x) => ({ x, n: songs[D.slug(x.n)] })).filter((o) => o.n && o.n.kind !== "mile").slice(0, 3);
+      if (hits.length) L.querySelector(".muted").insertAdjacentHTML("afterend", `<ul class="surp">${hits.map((o) => `<li><a href="/song/?s=${D.slug(o.x.n)}">${D.esc(o.x.n)}</a> <span class="hn hn-${o.n.kind}">${D.esc(o.n.text)}</span></li>`).join("")}</ul>`);
+    }).catch(() => {});
   } else if (idx.last) {
     L.innerHTML = `<h2>Latest show</h2><div class="big t">${D.esc(idx.last.v)}</div><div class="muted">${D.esc(idx.last.c)} · ${D.date(idx.last.d, true)}</div><a class="more" href="/concert/?id=${idx.last.id}">Setlist</a>`;
   }

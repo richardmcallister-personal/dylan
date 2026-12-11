@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Other Dylan sites · Bob Dylan</title>
+<meta name="description" content="The best places to follow Bob Dylan elsewhere: daily news, tour guides, setlist databases, recording sessions, essays, chords and the official sites.">
+<link rel="preload" href="/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/d.css">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/assets/dylan-eye-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#b3261e">
+<script>try{var t=localStorage.getItem("dn_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script src="/d.js"></script>
+</head>
+<body>
+<main id="main" class="wrap">
+  <div class="head"><h1>Other Dylan sites</h1>
+    <p>This site stands on the work of other fans. These are the places to go for things it doesn't do: daily news, show reviews, recording sessions, essays and chords.</p></div>
+  <div id="groups"></div>
+</main>
+<script>
+D.shell("links");
+(() => {
+  const G = [
+    ["News and tour guides", [
+      ["Expecting Rain", "https://expectingrain.com/", "Links to Dylan news, reviews and fan videos, gathered every day since 1994."],
+      ["Bob Links", "https://www.boblinks.com/", "Bill Pagel's tour guide since 1995: every date, setlists and fans' reviews of the shows."],
+      ["Flagging Down the Double E's", "https://www.flaggingdown.com/", "Ray Padgett's newsletter about Dylan's live shows, setlists and recordings."],
+    ]],
+    ["Setlists, sessions and data", [
+      ["setlist.fm", "https://www.setlist.fm/setlists/bob-dylan-1bd6adb8.html", "The fan-edited setlists this site's concert pages are built on. Corrections go there."],
+      ["bobserve", "https://bobserve.com/", "A performance database: search by song, place or musician, see debuts and last-played dates, and mark the shows you went to."],
+      ["Still on the Road", "https://bobserve.com/olof/", "Olof Björner's year-by-year record of every recording session and concert."],
+      ["The Never Ending Pool", "http://www.theneverendingpool.org/", "A setlist prediction game played through each tour."],
+    ]],
+    ["Songs and writing", [
+      ["Untold Dylan", "https://bob-dylan.org.uk/", "Essays on the songs, their sources and their performances."],
+      ["Dylanchords", "https://dylanchords.com/", "Chords and guitar parts for the songs, transcribed by ear."],
+      ["The Dylan Review", "https://www.thedylanreview.org/", "A journal of writing about Dylan's work."],
+      ["ISIS", "https://www.bobdylanisis.com/", "A long-running Dylan fan magazine."],
+      ["r/bobdylan", "https://www.reddit.com/r/bobdylan/", "The Reddit community for talk about the songs, records and shows."],
+    ]],
+    ["Official", [
+      ["bobdylan.com", "https://www.bobdylan.com/", "News, tour dates, the official lyrics and the album catalogue."],
+      ["Bob Dylan Center", "https://www.bobdylancenter.com/", "The museum and archive in Tulsa, Oklahoma."],
+      ["Dylan studies at the University of Tulsa", "https://dylan.utulsa.edu/", "Research, teaching and a guide to resources for studying Dylan."],
+    ]],
+  ];
+  document.getElementById("groups").innerHTML = G.map(([h, xs]) => `<section class="sheet"><h2>${D.esc(h)}</h2><ul class="rows">${xs.map(([n, u, d]) =>
+    `<li><a class="r" href="${u}" target="_blank" rel="noopener"><b>${D.esc(n)}</b><span class="muted small" style="grid-column:1/-1">${D.esc(d)}</span></a></li>`).join("")}</ul></section>`).join("");
+})();
+</script>
+</body>
+</html>

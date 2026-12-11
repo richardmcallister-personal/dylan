@@ -28,7 +28,8 @@ D.shell("concerts");
     return;
   }
   document.title = `${s.v}, ${D.date(s.d)} · Bob Dylan`;
-  const songs = await D.get("/data/songs.json");
+  const [songs, hist] = await Promise.all([D.get("/data/songs.json"), D.history(s).catch(() => ({}))]);
+  const notes = [];
   const known = Object.fromEntries(songs.map((x) => [x.s, x]));
   const total = s.sets.reduce((t, x) => t + x.s.length, 0);
   let n = 0;
@@ -36,18 +37,22 @@ D.shell("concerts");
     const label = set.e ? (set.e > 1 ? `Encore ${set.e}` : "Encore") : set.n || (s.sets.length > 1 ? `Set ${i + 1}` : "");
     const start = n; n += set.s.length;
     return `<div class="set">${label ? `<h3>${D.esc(label)}</h3>` : ""}<ol start="${start + 1}">` + set.s.map((x) => {
-      const k = known[D.slug(x.n)];
-      const extra = [x.c ? `${D.esc(x.c)} cover` : "", x.w ? `with ${D.esc(x.w)}` : "", x.i ? D.esc(x.i) : "", k && k.f[1] === s.id ? "<b>first performance</b>" : ""].filter(Boolean).join(" · ");
-      return `<li>${k ? `<a href="/song/?s=${k.s}">${D.esc(x.n)}</a>` : D.esc(x.n)}${extra ? ` <span class="muted">(${extra})</span>` : ""}</li>`;
+      const k = known[D.slug(x.n)], h = k && hist[k.s];
+      const note = h ? D.histNote(h, s.d) : k && k.f[1] === s.id ? { kind: "debut", text: "first performance on record" } : null;
+      if (note) notes.push({ name: x.n, k, note });
+      const info = x.i && !(note && /first time|live debut|^debut|first since/i.test(x.i)) ? x.i : "";
+      const extra = [x.c ? `${D.esc(x.c)} cover` : "", x.w ? `with ${D.esc(x.w)}` : "", D.esc(info)].filter(Boolean).join(" · ");
+      return `<li>${k ? `<a href="/song/?s=${k.s}">${D.esc(x.n)}</a>` : D.esc(x.n)}${extra ? ` <span class="muted">(${extra})</span>` : ""}${note ? ` <span class="hn hn-${note.kind}">${D.esc(note.text)}</span>` : ""}${h ? ` <span class="pno" title="Times played, counting this show">#${h[0]}</span>` : ""}</li>`;
     }).join("") + `</ol></div>`;
   }).join("");
   M.innerHTML = `<div class="head"><span class="tag">${D.date(s.d, true)}</span>
       <h1 style="margin-top:8px">${D.esc(s.v)}</h1>
       <p>${D.esc(D.place(s))}${s.t ? " · " + D.esc(s.t) : ""}</p></div>
+    ${notes.length ? `<section class="sheet hl"><h2>Tonight's surprises</h2><ul class="rows">${notes.sort((a, b) => (b.note.kind === "debut") - (a.note.kind === "debut") || (b.note.yrs || 0) - (a.note.yrs || 0)).map((x) => `<li><div class="r"><b>${x.k ? `<a href="/song/?s=${x.k.s}">${D.esc(x.name)}</a>` : D.esc(x.name)}</b><span class="hn hn-${x.note.kind}">${D.esc(x.note.text)}</span></div></li>`).join("")}</ul></section>` : ""}
     <section class="sheet">
       <h2>Setlist <span class="muted small" style="font-family:var(--body);font-weight:400">${total ? total + " songs" : ""}</span></h2>
       ${sets || `<p class="empty">No setlist on record for this show${s.d >= D.today() ? " yet" : ""}.</p>`}
-      <p class="small muted" style="margin-top:12px">Setlist from <a href="${s.u}" rel="noopener">setlist.fm</a>, where fans can correct and add details.</p>
+      <p class="small muted" style="margin-top:12px">Setlist from <a href="${s.u}" rel="noopener">setlist.fm</a>, where fans can correct and add details. #&nbsp;= times played, counting this show; "first since" counts only shows with setlists on record (1974 and most of 1986–87 are missing).</p>
     </section>
     <a class="more" href="/concerts/?y=${s.d.slice(0, 4)}">All ${s.d.slice(0, 4)} shows</a>`;
   if (s.d >= D.today()) {
